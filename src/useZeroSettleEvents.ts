@@ -91,7 +91,11 @@ export function useZeroSettleEvents(handlers: ZeroSettleEventHandlers): void {
     if (handlers.onEntitlementsDidUpdate) {
       subscriptions.push(
         emitter.addListener('entitlementsDidUpdate', (event) => {
-          handlers.onEntitlementsDidUpdate!(event.entitlements);
+          // iOS emits the entitlements array directly as the event body.
+          const entitlements: Entitlement[] = Array.isArray(event)
+            ? event
+            : event.entitlements;
+          handlers.onEntitlementsDidUpdate!(entitlements);
         })
       );
     }
